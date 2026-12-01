@@ -1,38 +1,40 @@
-import { Link, Outlet } from "react-router";
+import { useCallback, useEffect, useState } from "react";
+import { Outlet } from "react-router";
+import Header from "./components/Header";
+import Modal from "./components/Modal";
+import PokemonForm from "./components/PokemonForm";
+import { loadPokemons, savePokemons } from "./utils/storage";
 
 export default function App() {
-  return (
-    <div className="min-h-screen">
-      <header className="bg-green-800 text-white shadow-[inset_0_-6px_10px_rgba(0,0,0,0.25)]">
-        <div className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-4 sm:px-6">
-          <span
-            aria-hidden="true"
-            className="h-11 w-11 shrink-0 rounded-full border-4 border-yellow-400 bg-gray-400 shadow-[inset_0_-6px_10px_rgba(0,0,0,0.25)]"
-          />
-          <Link to="/" className="text-3xl font-extrabold tracking-tight">
-            Pokédex
-          </Link>
-          <p className="ml-auto hidden text-sm text-red-100 sm:block">
-            Browse Pokémon and tap a card for the full entry
-          </p>
-        </div>
-      </header>
+  const [pokemons, setPokemons] = useState(loadPokemons);
+  const [isFormOpen, setFormOpen] = useState(false);
 
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-        <Outlet />
+  useEffect(() => {
+    savePokemons(pokemons);
+  }, [pokemons]);
+
+  const closeForm = useCallback(() => setFormOpen(false), []);
+
+  const addPokemon = (pokemon) => {
+    setPokemons([...pokemons, pokemon]);
+    setFormOpen(false);
+  };
+
+  const deletePokemon = (id) => {
+    setPokemons(pokemons.filter((p) => p.id !== id));
+  };
+
+  return (
+    <div className="min-h-screen bg-linear-to-br from-matcha-cream via-matcha-light to-matcha-leaf text-slate-900">
+      <Header onCreate={() => setFormOpen(true)} />
+
+      <main className="mx-auto max-w-5xl px-4 py-8">
+        <Outlet context={{ pokemons, deletePokemon }} />
       </main>
 
-      <footer className="pb-8 text-center text-sm text-slate-500">
-        Data from{" "}
-        <a
-          href="https://pokeapi.co"
-          target="_blank"
-          rel="noreferrer"
-          className="underline hover:text-slate-900"
-        >
-          PokéAPI
-        </a>
-      </footer>
+      <Modal isOpen={isFormOpen} onClose={closeForm} title="Create Pokémon">
+        <PokemonForm onSave={addPokemon} onCancel={closeForm} />
+      </Modal>
     </div>
   );
 }

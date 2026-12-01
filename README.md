@@ -1,7 +1,6 @@
-# Act_0 — Pokédex
+# Act_1 — Pokédex with Create form
 
-React + Vite + Tailwind app that lists Pokémon from https://pokeapi.co/ (default limit = 20).
-Clicking a card opens a modal with the name, type/s and stats.
+Gallery of Pokémon saved in localStorage. The Create button in the header opens a modal form to add a new Pokémon. Clicking a card opens its detail page.
 
 ## Run
 
@@ -9,8 +8,3 @@ Clicking a card opens a modal with the name, type/s and stats.
 npm install
 npm run dev
 ```
-
-## Pages
-
-- `/` Home
-- `*` NotFound
